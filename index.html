@@ -1,1 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RondaGeo Visitantes</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 24px; background: #111; color: #f4f4f5; }
+    .card { max-width: 480px; margin: 0 auto; padding: 20px; border-radius: 12px; background: #1c1c21; }
+    label { display: block; margin-top: 12px; font-size: 14px; }
+    input, button { width: 100%; padding: 10px; margin-top: 6px; border-radius: 8px; border: 1px solid #3f3f46; box-sizing: border-box; }
+    input { background: #111; color: #fff; }
+    button { background: #16a34a; color: #fff; border: none; font-weight: 600; cursor: pointer; margin-top: 16px; }
+    pre { margin-top: 16px; padding: 12px; background: #09090b; border-radius: 8px; font-size: 12px; overflow: auto; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>RondaGeo Visitantes</h1>
+    <p>Base inicial (733) — liga o teu <code>firebaseConfig</code> gratuito antes de usar em produção.</p>
+    <form id="form-visita">
+      <label>Condomínio
+        <input id="cond" value="cond_teste" required />
+      </label>
+      <label>Nome do visitante
+        <input id="nome" placeholder="Ex.: João Silva" required />
+      </label>
+      <label>Documento / Placa
+        <input id="doc" placeholder="Opcional" />
+      </label>
+      <button type="submit">Registrar visita (local)</button>
+    </form>
+    <pre id="saida">Aguardando teste...</pre>
+  </div>
+  <script>
+    const saida = document.getElementById("saida");
+    const chave = "rondageo_visitas_733";
+    const render = () => {
+      const lista = JSON.parse(localStorage.getItem(chave) || "[]");
+      saida.textContent = JSON.stringify(lista.slice(-5), null, 2);
+    };
+    document.getElementById("form-visita").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const lista = JSON.parse(localStorage.getItem(chave) || "[]");
+      lista.push({
+        cond: document.getElementById("cond").value.trim(),
+        nome: document.getElementById("nome").value.trim(),
+        doc: document.getElementById("doc").value.trim(),
+        data: new Date().toISOString()
+      });
+      localStorage.setItem(chave, JSON.stringify(lista));
+      render();
+    });
+    render();
+  </script>
+</body>
+</html>
 
