@@ -5,182 +5,145 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RondaGeo Visitantes</title>
   <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --input: #0b1120;
-      --border: #334155;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --primary: #22c55e;
-      --primary-hover: #16a34a;
-      --blue: #3b82f6;
-      --yellow: #eab308;
-      --red: #ef4444;
-    }
-
-    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
-    body {
-      margin: 0;
-      padding: 16px;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.4;
-    }
-
-    .container { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-    }
-
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .header h1 { margin: 0; font-size: 1.25rem; }
-    .badge-conn {
-      font-size: 0.78rem;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: #064e3b;
-      color: #6ee7b7;
-      border: 1px solid #10b981;
-    }
-
-    h2 { margin: 0 0 12px 0; font-size: 1.05rem; color: #e2e8f0; }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-    }
-    .full { grid-column: 1 / -1; }
-
-    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
-    input, select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      background: var(--input);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      color: var(--text);
-      font-size: 0.95rem;
-    }
-    input:focus, select:focus { outline: none; border-color: var(--primary); }
-
-    button {
-      cursor: pointer;
-      border: none;
-      border-radius: 8px;
-      padding: 11px 16px;
-      font-weight: 600;
-      font-size: 0.95rem;
-      transition: 0.15s;
-    }
-    .btn-primary { background: var(--primary); color: #052e16; width: 100%; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 6px; }
-    .btn-blue { background: var(--blue); color: #fff; }
-    .btn-yellow { background: var(--yellow); color: #1e293b; }
-    .btn-red { background: var(--red); color: #fff; }
-    .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
-
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
-    .tab-btn {
-      background: var(--input);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      font-size: 0.9rem;
-    }
-    .tab-btn.active { background: var(--primary); color: #052e16; border-color: var(--primary); }
-
-    .status-pill {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-    }
-    .st-aguardando { background: #422006; color: #fde047; }
-    .st-autorizado { background: #1e3a8a; color: #93c5fd; }
-    .st-dentro { background: #064e3b; color: #6ee7b7; }
-    .st-finalizado { background: #334155; color: #cbd5e1; }
-    .st-cancelado { background: #450a0a; color: #fca5a5; }
-
-    .list-item {
-      background: var(--input);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .list-info { font-size: 0.88rem; }
-    .list-info strong { font-size: 0.98rem; color: #fff; }
-    .list-meta { color: var(--muted); font-size: 0.8rem; margin-top: 3px; }
-    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
-
-    .info-box {
-      font-size: 0.8rem;
-      color: var(--muted);
-      background: #0b1120;
-      border: 1px dashed var(--border);
-      padding: 10px;
-      border-radius: 8px;
-      text-align: center;
-    }
-    .msg { font-size: 0.85rem; margin-top: 8px; color: #6ee7b7; }
-    .hidden { display: none; }
+    :root { --bg:#0f172a; --card:#1e293b; --input:#0b1120; --border:#334155; --text:#f1f5f9; --muted:#94a3b8; --primary:#22c55e; --blue:#3b82f6; --yellow:#eab308; --red:#ef4444; }
+    * { box-sizing:border-box; font-family:'Segoe UI',Roboto,Arial,sans-serif; }
+    body { margin:0; padding:16px; background:var(--bg); color:var(--text); }
+    .container { max-width:900px; margin:0 auto; display:flex; flex-direction:column; gap:14px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; }
+    .header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+    .badge { font-size:0.78rem; padding:4px 10px; border-radius:999px; background:#064e3b; color:#6ee7b7; border:1px solid #10b981; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+    .full { grid-column:1/-1; }
+    label { display:block; font-size:0.82rem; color:var(--muted); margin-bottom:4px; }
+    input,select { width:100%; padding:10px 12px; background:var(--input); border:1px solid var(--border); border-radius:8px; color:var(--text); }
+    button { cursor:pointer; border:none; border-radius:8px; padding:10px 14px; font-weight:600; }
+    .btn-primary { background:var(--primary); color:#052e16; width:100%; }
+    .btn-sm { padding:6px 10px; font-size:0.78rem; }
+    .btn-blue { background:var(--blue); color:#fff; }
+    .btn-yellow { background:var(--yellow); color:#1e293b; }
+    .btn-red { background:var(--red); color:#fff; }
+    .tabs { display:flex; gap:8px; flex-wrap:wrap; }
+    .tab-btn { background:var(--input); color:var(--muted); border:1px solid var(--border); }
+    .tab-btn.active { background:var(--primary); color:#052e16; }
+    .item { background:var(--input); border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:10px; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .muted { color:var(--muted); font-size:0.82rem; }
+    .hidden { display:none; }
+    .msg { color:#6ee7b7; font-size:0.85rem; margin-top:8px; }
   </style>
 </head>
 <body>
   <div class="container">
-
-    <!-- Cabeçalho -->
     <div class="card header">
       <div>
-        <h1>RondaGeo Visitantes</h1>
-        <div style="font-size:0.8rem; color:var(--muted);">Controle de Acesso • Cadastro Inteligente &amp; Portaria</div>
+        <h1 style="margin:0;font-size:1.2rem;">RondaGeo Visitantes</h1>
+        <div class="muted">Controle de Acesso • Fase 1 (sem webcam por enquanto)</div>
       </div>
-      <div class="badge-conn" id="statusConexao">Conectando...</div>
+      <div class="badge" id="statusConn">Modo local ativo</div>
     </div>
 
-    <!-- Navegação -->
     <div class="tabs">
-      <button class="tab-btn active" onclick="trocarAba('abaCadastro', this)">Registrar / Cadastro</button>
-      <button class="tab-btn" onclick="trocarAba('abaConsulta', this)">Consulta Rápida (<span id="countPessoas">0</span>)</button>
-      <button class="tab-btn" onclick="trocarAba('abaMovimentos', this)">Entradas e Saídas (<span id="countDentro">0</span> dentro)</button>
+      <button class="tab-btn active" onclick="aba('cadastro',this)">Registrar</button>
+      <button class="tab-btn" onclick="aba('consulta',this)">Consulta (<span id="cPessoas">0</span>)</button>
+      <button class="tab-btn" onclick="aba('movs',this)">Entradas/Saídas (<span id="cDentro">0</span> dentro)</button>
     </div>
 
-    <!-- ABA 1: CADASTRO E REGISTRO DE VISITA -->
-    <div id="abaCadastro" class="card">
-      <h2>Registrar Visita / Cadastro Permanente</h2>
-      <form id="formVisita" class="grid">
+    <div id="cadastro" class="card">
+      <form id="fVisita" class="grid">
+        <div><label>Condomínio *</label><input id="cond" required placeholder="cond_colina" /></div>
         <div>
-          <label for="condominio">Condomínio *</label>
-          <input type="text" id="condominio" placeholder="Ex.: cond_colina" required />
+          <label>Categoria *</label>
+          <select id="cat">
+            <option>1. ADM</option><option>2. ADM Condomínio</option><option>3. Morador</option>
+            <option selected>4. Visitante</option><option>5. Prestador de Serviço</option>
+            <option>6. Corretor de Imóveis</option><option>7. Hóspede</option><option>8. Entregador</option>
+            <option>9. Motorista</option><option>10. Funcionário</option><option>11. Familiar</option>
+            <option>12. Autoridade</option><option>13. Outros</option>
+          </select>
         </div>
-
         <div>
-          <label for="categoria">1. Categoria de Cadastro *</label>
-          <select id="categoria" required>
-            <option value="ADM">1. ADM – Administrador do sistema</option>
-            <option value="ADM Condomínio">2. ADM Condomínio</option>
-            <option value="Morador">3. Morador</option>
-            <option value="Visitante" selected>4. Visitante</option>
-            <option value="Prestador de Serviço">5. Prestador de Serviço</option>
-            <option value="Corretor de Imóveis">6. Corretor de Imóveis</option>
-            <option value="Hóspede">7. H
+          <label>Tipo de Documento *</label>
+          <select id="tDoc"><option>CPF</option><option>CNH</option><option>RG</option><option>RNA</option><option>Passaporte</option><option>Outros</option></select>
+        </div>
+        <div><label>Número do Documento *</label><input id="nDoc" required /></div>
+        <div><label>Nome Completo *</label><input id="nome" required /></div>
+        <div><label>Telefone</label><input id="tel" /></div>
+        <div><label>Unidade (Bloco/Apto)</label><input id="unid" /></div>
+        <div><label>Morador Responsável</label><input id="resp" /></div>
+        <div><label>Placa</label><input id="placa" style="text-transform:uppercase" /></div>
+        <div><label>Agente</label><input id="agente" placeholder="Portaria" /></div>
+        <div class="full"><button class="btn-primary" type="submit">Salvar e Registrar Entrada</button><div class="msg" id="msg"></div></div>
+      </form>
+    </div>
+
+    <div id="consulta" class="card hidden">
+      <input id="busca" placeholder="Buscar por nome, documento ou unidade..." oninput="renderP()" style="margin-bottom:12px" />
+      <div id="listaP"></div>
+    </div>
+
+    <div id="movs" class="card hidden">
+      <div id="listaM"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, addDoc, updateDoc, doc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = { apiKey:"SUA_API_KEY", authDomain:"SEU_PROJETO.firebaseapp.com", projectId:"rondageo-visitantes", storageBucket:"SEU_PROJETO.appspot.com", messagingSenderId:"SEU_SENDER_ID", appId:"SEU_APP_ID" };
+    let db=null, useFb=false;
+    const badge=document.getElementById("statusConn");
+    try { if(firebaseConfig.apiKey!=="SUA_API_KEY"){ db=getFirestore(initializeApp(firebaseConfig)); useFb=true; badge.textContent="Firestore conectado"; } } catch(e){ console.error(e); }
+
+    let pessoas=JSON.parse(localStorage.getItem("rg_p")||"[]");
+    let movs=JSON.parse(localStorage.getItem("rg_m")||"[]");
+    const save=()=>{ localStorage.setItem("rg_p",JSON.stringify(pessoas)); localStorage.setItem("rg_m",JSON.stringify(movs)); };
+
+    if(useFb){
+      onSnapshot(query(collection(db,"pessoas"),orderBy("criado_em","desc")),s=>{ pessoas=s.docs.map(d=>({id:d.id,...d.data()})); save(); window.renderP(); });
+      onSnapshot(query(collection(db,"movimentacoes"),orderBy("data_entrada","desc")),s=>{ movs=s.docs.map(d=>({id:d.id,...d.data()})); save(); window.renderM(); });
+    }
+
+    document.getElementById("fVisita").addEventListener("submit",async e=>{
+      e.preventDefault();
+      const cond=document.getElementById("cond").value.trim(), cat=document.getElementById("cat").value, tDoc=document.getElementById("tDoc").value;
+      const nDoc=document.getElementById("nDoc").value.trim(), nome=document.getElementById("nome").value.trim(), tel=document.getElementById("tel").value.trim();
+      const unid=document.getElementById("unid").value.trim(), resp=document.getElementById("resp").value.trim(), placa=document.getElementById("placa").value.trim().toUpperCase();
+      const agente=document.getElementById("agente").value.trim()||"Portaria", agora=new Date().toISOString();
+      const ex=pessoas.find(p=>p.cond===cond && p.nDoc===nDoc);
+      const pDados={cond,cat,tDoc,nDoc,nome,tel,unid,resp,placa,criado_em:ex?ex.criado_em:agora};
+      const mDados={pessoa_id:ex?ex.id:"p_"+Date.now(),cond,cat,tDoc,nDoc,nome,unid,resp,placa,agente,data_entrada:agora,data_saida:"",status:"dentro"};
+      if(useFb){ if(!ex){ const r=await addDoc(collection(db,"pessoas"),pDados); mDados.pessoa_id=r.id; } await addDoc(collection(db,"movimentacoes"),mDados); }
+      else { if(!ex) pessoas.unshift({id:"p_"+Date.now(),...pDados}); movs.unshift({id:"m_"+Date.now(),...mDados}); save(); window.renderP(); window.renderM(); }
+      document.getElementById("msg").textContent="Registrado com sucesso!";
+      e.target.reset(); document.getElementById("cond").value=cond; document.getElementById("agente").value=agente;
+    });
+
+    window.saida=async id=>{
+      const patch={status:"finalizado",data_saida:new Date().toISOString()};
+      if(useFb) await updateDoc(doc(db,"movimentacoes",id),patch);
+      else { const i=movs.findIndex(m=>m.id===id); if(i>=0){ movs[i]={...movs[i],...patch}; save(); window.renderM(); } }
+    };
+
+    window.usar=id=>{
+      const p=pessoas.find(x=>x.id===id); if(!p) return;
+      ["cond","cat","tDoc","nDoc","nome","tel","unid","resp","placa"].forEach(k=>{ if(document.getElementById(k)&&p[k]) document.getElementById(k).value=p[k]; });
+      window.aba("cadastro",document.querySelectorAll(".tab-btn")[0]);
+    };
+
+    window.renderP=()=>{
+      const t=(document.getElementById("busca").value||"").toLowerCase();
+      document.getElementById("cPessoas").textContent=pessoas.length;
+      const f=pessoas.filter(p=>(p.nome+p.nDoc+p.unid).toLowerCase().includes(t));
+      document.getElementById("listaP").innerHTML=f.length?f.map(p=>`<div class="item"><div><strong>${p.nome}</strong> <span class="muted">(${p.cat})</span><div class="muted">${p.tDoc}: ${p.nDoc} • ${p.unid||"-"}</div></div><button class="btn-sm btn-blue" onclick="usar('${p.id}')">Nova entrada</button></div>`).join(""):`<div class="muted">Nenhum cadastro.</div>`;
+    };
+
+    window.renderM=()=>{
+      document.getElementById("cDentro").textContent=movs.filter(m=>m.status==="dentro").length;
+      document.getElementById("listaM").innerHTML=movs.length?movs.map(m=>`<div class="item"><div><strong>${m.nome}</strong> <span class="muted">[${m.status}]</span><div class="muted">${m.cat} • ${m.unid||"-"} • Entrada: ${new Date(m.data_entrada).toLocaleString("pt-BR")}</div></div>${m.status==="dentro"?`<button class="btn-sm btn-yellow" onclick="saida('${m.id}')">Registrar Saída</button>`:""}</div>`).join(""):`<div class="muted">Sem movimentações.</div>`;
+    };
+
+    window.aba=(id,btn)=>{ ["cadastro","consulta","movs"].forEach(a=>document.getElementById(a).classList.add("hidden")); document.getElementById(id).classList.remove("hidden"); document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active")); if(btn) btn.classList.add("active"); };
+    window.renderP(); window.renderM();
+  </script>
+</body>
+</html>
