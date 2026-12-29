@@ -3,254 +3,184 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RondaGeo Visitantes — Portaria</title>
+  <title>RondaGeo Visitantes</title>
   <style>
     :root {
       --bg: #0f172a;
       --card: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #22c55e;
-      --accent-hover: #16a34a;
+      --input: #0b1120;
       --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #22c55e;
+      --primary-hover: #16a34a;
+      --blue: #3b82f6;
+      --yellow: #eab308;
+      --red: #ef4444;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
     body {
       margin: 0;
+      padding: 16px;
       background: var(--bg);
       color: var(--text);
-      padding: 16px;
+      line-height: 1.4;
     }
-    .container { max-width: 720px; margin: 0 auto; }
-    .header {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-    .header h1 { margin: 0 0 6px; font-size: 1.25rem; }
-    .badge {
-      display: inline-block;
-      background: #0f172a;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-    }
+
+    .container { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 16px;
-      margin-bottom: 16px;
     }
-    .card h2 { margin: 0 0 12px; font-size: 1.05rem; }
-    label { display: block; margin-bottom: 10px; font-size: 0.9rem; color: var(--muted); }
-    input {
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .header h1 { margin: 0; font-size: 1.25rem; }
+    .badge-conn {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #064e3b;
+      color: #6ee7b7;
+      border: 1px solid #10b981;
+    }
+
+    h2 { margin: 0 0 12px 0; font-size: 1.05rem; color: #e2e8f0; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .full { grid-column: 1 / -1; }
+
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
       width: 100%;
-      margin-top: 4px;
       padding: 10px 12px;
-      border-radius: 8px;
+      background: var(--input);
       border: 1px solid var(--border);
-      background: #0f172a;
+      border-radius: 8px;
       color: var(--text);
-      font-size: 1rem;
+      font-size: 0.95rem;
     }
+    input:focus, select:focus { outline: none; border-color: var(--primary); }
+
     button {
-      width: 100%;
-      padding: 12px;
-      border: 0;
-      border-radius: 8px;
-      background: var(--accent);
-      color: #052e16;
-      font-weight: 700;
-      font-size: 1rem;
       cursor: pointer;
-    }
-    button:hover { background: var(--accent-hover); }
-    .status {
-      margin-top: 10px;
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-    pre {
-      margin: 0;
-      padding: 12px;
+      border: none;
       border-radius: 8px;
-      background: #0f172a;
-      border: 1px solid var(--border);
-      color: #e2e8f0;
-      font-size: 0.85rem;
-      overflow-x: auto;
-      white-space: pre-wrap;
-      word-break: break-word;
+      padding: 11px 16px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: 0.15s;
     }
+    .btn-primary { background: var(--primary); color: #052e16; width: 100%; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 6px; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-yellow { background: var(--yellow); color: #1e293b; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
+
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab-btn {
+      background: var(--input);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      font-size: 0.9rem;
+    }
+    .tab-btn.active { background: var(--primary); color: #052e16; border-color: var(--primary); }
+
+    .status-pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .st-aguardando { background: #422006; color: #fde047; }
+    .st-autorizado { background: #1e3a8a; color: #93c5fd; }
+    .st-dentro { background: #064e3b; color: #6ee7b7; }
+    .st-finalizado { background: #334155; color: #cbd5e1; }
+    .st-cancelado { background: #450a0a; color: #fca5a5; }
+
+    .list-item {
+      background: var(--input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .list-info { font-size: 0.88rem; }
+    .list-info strong { font-size: 0.98rem; color: #fff; }
+    .list-meta { color: var(--muted); font-size: 0.8rem; margin-top: 3px; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .info-box {
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: #0b1120;
+      border: 1px dashed var(--border);
+      padding: 10px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .msg { font-size: 0.85rem; margin-top: 8px; color: #6ee7b7; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="header">
-      <h1>RondaGeo Visitantes</h1>
-      <span id="statusBadge" class="badge">Iniciando sincronização...</span>
+
+    <!-- Cabeçalho -->
+    <div class="card header">
+      <div>
+        <h1>RondaGeo Visitantes</h1>
+        <div style="font-size:0.8rem; color:var(--muted);">Controle de Acesso • Cadastro Inteligente &amp; Portaria</div>
+      </div>
+      <div class="badge-conn" id="statusConexao">Conectando...</div>
     </div>
 
-    <div class="card">
-      <h2>Registrar visita</h2>
-      <form id="formVisita">
-        <label>
-          Condomínio
-          <input id="cond" type="text" required placeholder="Ex.: cond_teste" />
-        </label>
-        <label>
-          Nome do visitante
-          <input id="nome" type="text" required placeholder="Ex.: João Silva" />
-        </label>
-        <label>
-          Documento / Placa
-          <input id="doc" type="text" placeholder="Opcional" />
-        </label>
-        <button id="btnSalvar" type="submit">Registrar visita</button>
-      </form>
-      <div id="msgStatus" class="status">Aguardando envio...</div>
+    <!-- Navegação -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="trocarAba('abaCadastro', this)">Registrar / Cadastro</button>
+      <button class="tab-btn" onclick="trocarAba('abaConsulta', this)">Consulta Rápida (<span id="countPessoas">0</span>)</button>
+      <button class="tab-btn" onclick="trocarAba('abaMovimentos', this)">Entradas e Saídas (<span id="countDentro">0</span> dentro)</button>
     </div>
 
-    <div class="card">
-      <h2>Últimos registros</h2>
-      <pre id="saida">Carregando...</pre>
-    </div>
-  </div>
+    <!-- ABA 1: CADASTRO E REGISTRO DE VISITA -->
+    <div id="abaCadastro" class="card">
+      <h2>Registrar Visita / Cadastro Permanente</h2>
+      <form id="formVisita" class="grid">
+        <div>
+          <label for="condominio">Condomínio *</label>
+          <input type="text" id="condominio" placeholder="Ex.: cond_colina" required />
+        </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getFirestore,
-      collection,
-      addDoc,
-      getDocs,
-      query,
-      orderBy,
-      limit,
-      serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyDhnNAoYEUCSv39IIQv4baP47RJ4ZkmMqQ",
-      authDomain: "rondageo-visitantes.firebaseapp.com",
-      projectId: "rondageo-visitantes",
-      storageBucket: "rondageo-visitantes.firebasestorage.app",
-      messagingSenderId: "938307764956",
-      appId: "1:938307764956:web:b97b2368c03d8ad457ea19",
-      measurementId: "G-F6NRQGRFKQ"
-    };
-
-    const CHAVE_LOCAL = "rondageo_visitantes_fallback";
-    const badge = document.getElementById("statusBadge");
-    const msgStatus = document.getElementById("msgStatus");
-    const saida = document.getElementById("saida");
-    const form = document.getElementById("formVisita");
-    const btnSalvar = document.getElementById("btnSalvar");
-
-    let db = null;
-    let firestoreOk = false;
-
-    const lerLocal = () => {
-      try {
-        return JSON.parse(localStorage.getItem(CHAVE_LOCAL) || "[]");
-      } catch {
-        return [];
-      }
-    };
-
-    const salvarLocal = (item) => {
-      const lista = lerLocal();
-      lista.unshift(item);
-      localStorage.setItem(CHAVE_LOCAL, JSON.stringify(lista.slice(0, 30)));
-    };
-
-    const renderLista = (lista) => {
-      saida.textContent = JSON.stringify(lista, null, 2);
-    };
-
-    const carregarRegistros = async () => {
-      if (firestoreOk && db) {
-        try {
-          const q = query(collection(db, "visitas"), orderBy("criadoEm", "desc"), limit(20));
-          const snap = await getDocs(q);
-          const itens = snap.docs.map((d) => {
-            const data = d.data();
-            return {
-              id: d.id,
-              cond: data.cond || "",
-              nome: data.nome || "",
-              doc: data.doc || "",
-              data: data.dataIso || ""
-            };
-          });
-          renderLista(itens);
-          badge.textContent = "Firestore conectado (rondageo-visitantes)";
-          return;
-        } catch (err) {
-          msgStatus.textContent = "Aviso: leitura local ativa (" + err.message + ")";
-        }
-      }
-      badge.textContent = "Fallback localStorage ativo";
-      renderLista(lerLocal());
-    };
-
-    try {
-      const app = initializeApp(firebaseConfig);
-      db = getFirestore(app);
-      firestoreOk = true;
-      badge.textContent = "Firestore pronto (rondageo-visitantes)";
-    } catch (err) {
-      firestoreOk = false;
-      badge.textContent = "Fallback localStorage (erro Firebase)";
-      msgStatus.textContent = err.message;
-    }
-
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      btnSalvar.disabled = true;
-
-      const registro = {
-        cond: document.getElementById("cond").value.trim(),
-        nome: document.getElementById("nome").value.trim(),
-        doc: document.getElementById("doc").value.trim(),
-        dataIso: new Date().toISOString()
-      };
-
-      salvarLocal({
-        cond: registro.cond,
-        nome: registro.nome,
-        doc: registro.doc,
-        data: registro.dataIso
-      });
-
-      if (firestoreOk && db) {
-        try {
-          await addDoc(collection(db, "visitas"), {
-            ...registro,
-            criadoEm: serverTimestamp()
-          });
-          msgStatus.textContent = "Salvo no Firestore (coleção visitas) + backup local.";
-          form.reset();
-          await carregarRegistros();
-          btnSalvar.disabled = false;
-          return;
-        } catch (err) {
-          msgStatus.textContent = "Salvo no localStorage; Firestore recusou: " + err.message;
-        }
-      } else {
-        msgStatus.textContent = "Salvo no localStorage (fallback).";
-      }
-
-      renderLista(lerLocal());
-      btnSalvar.disabled = false;
-    });
-
-    carregarRegistros();
-  </script>
-</body>
-</html>
+        <div>
+          <label for="categoria">1. Categoria de Cadastro *</label>
+          <select id="categoria" required>
+            <option value="ADM">1. ADM – Administrador do sistema</option>
+            <option value="ADM Condomínio">2. ADM Condomínio</option>
+            <option value="Morador">3. Morador</option>
+            <option value="Visitante" selected>4. Visitante</option>
+            <option value="Prestador de Serviço">5. Prestador de Serviço</option>
+            <option value="Corretor de Imóveis">6. Corretor de Imóveis</option>
+            <option value="Hóspede">7. H
