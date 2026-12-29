@@ -8,7 +8,7 @@
     :root { --bg:#0f172a; --card:#1e293b; --input:#0b1120; --border:#334155; --text:#f1f5f9; --muted:#94a3b8; --primary:#22c55e; --blue:#3b82f6; --yellow:#eab308; --red:#ef4444; --purple:#a855f7; }
     * { box-sizing:border-box; font-family:'Segoe UI',Roboto,Arial,sans-serif; }
     body { margin:0; padding:16px; background:var(--bg); color:var(--text); }
-    .container { max-width:960px; margin:0 auto; display:flex; flex-direction:column; gap:14px; }
+    .container { max-width:980px; margin:0 auto; display:flex; flex-direction:column; gap:14px; }
     .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; }
     .header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
     .badge { font-size:0.78rem; padding:4px 10px; border-radius:999px; background:#064e3b; color:#6ee7b7; border:1px solid #10b981; }
@@ -23,6 +23,7 @@
     .btn-yellow { background:var(--yellow); color:#1e293b; }
     .btn-red { background:var(--red); color:#fff; }
     .btn-purple { background:var(--purple); color:#fff; }
+    .btn-ghost { background:var(--input); color:var(--text); border:1px solid var(--border); }
     .tabs { display:flex; gap:8px; flex-wrap:wrap; }
     .tab-btn { background:var(--input); color:var(--muted); border:1px solid var(--border); font-size:0.86rem; }
     .tab-btn.active { background:var(--primary); color:#052e16; }
@@ -31,129 +32,193 @@
     .muted { color:var(--muted); font-size:0.82rem; }
     .hidden { display:none; }
     .msg { color:#6ee7b7; font-size:0.85rem; margin-top:8px; }
+    .err { color:#fca5a5; font-size:0.85rem; margin-top:8px; }
     h2 { margin:0 0 12px 0; font-size:1.05rem; }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="card header">
-      <div>
-        <h1 style="margin:0;font-size:1.2rem;">RondaGeo Visitantes</h1>
-        <div class="muted">Controle de Acesso • Portaria, Pré-Autorização, Chaves, Encomendas e Ocorrências</div>
+    <!-- TELA DE LOGIN -->
+    <div id="telaLogin" class="card" style="max-width:480px;margin:24px auto;width:100%;">
+      <h1 style="margin:0 0 4px 0;font-size:1.3rem;">RondaGeo Visitantes</h1>
+      <div class="muted" style="margin-bottom:14px;">Acesso por perfil: ADM, Portaria ou Morador</div>
+
+      <div class="tabs" style="margin-bottom:14px;">
+        <button type="button" class="tab-btn active" id="btnModoEquipe" onclick="setModoLogin('equipe')">ADM / Portaria</button>
+        <button type="button" class="tab-btn" id="btnModoMorador" onclick="setModoLogin('morador')">Morador (Unidade)</button>
       </div>
-      <div class="badge" id="statusConn">Modo local ativo</div>
-    </div>
 
-    <div class="tabs">
-      <button class="tab-btn active" onclick="aba('cadastro',this)">Registrar</button>
-      <button class="tab-btn" onclick="aba('consulta',this)">Consulta (<span id="cPessoas">0</span>)</button>
-      <button class="tab-btn" onclick="aba('movs',this)">Entradas/Saídas (<span id="cDentro">0</span>)</button>
-      <button class="tab-btn" onclick="aba('auth',this)">Pré-Autorizações (<span id="cAuth">0</span>)</button>
-      <button class="tab-btn" onclick="aba('chaves',this)">Chaves (<span id="cChaves">0</span>)</button>
-      <button class="tab-btn" onclick="aba('encomendas',this)">Encomendas (<span id="cEnc">0</span>)</button>
-      <button class="tab-btn" onclick="aba('ocorrencias',this)">Ocorrências (<span id="cOcorr">0</span>)</button>
-    </div>
-
-    <!-- 1. REGISTRO PRINCIPAL -->
-    <div id="cadastro" class="card">
-      <h2>Registrar Visita / Cadastro Permanente</h2>
-      <form id="fVisita" class="grid">
-        <div><label>Condomínio *</label><input id="cond" required placeholder="cond_colina" /></div>
-        <div>
-          <label>Categoria *</label>
-          <select id="cat">
-            <option>1. ADM</option><option>2. ADM Condomínio</option><option>3. Morador</option>
-            <option selected>4. Visitante</option><option>5. Prestador de Serviço</option>
-            <option>6. Corretor de Imóveis</option><option>7. Hóspede</option><option>8. Entregador</option>
-            <option>9. Motorista</option><option>10. Funcionário</option><option>11. Familiar</option>
-            <option>12. Autoridade</option><option>13. Outros</option>
-          </select>
+      <form id="formLogin" class="grid">
+        <div class="full" id="campoUsuarioEquipe">
+          <label>Usuário ou E-mail</label>
+          <input id="loginUser" placeholder="admin ou portaria" />
         </div>
-        <div>
-          <label>Tipo de Documento *</label>
-          <select id="tDoc"><option>CPF</option><option>CNH</option><option>RG</option><option>RNA</option><option>Passaporte</option><option>Outros</option></select>
+
+        <div class="full hidden" id="camposMorador">
+          <div class="grid">
+            <div><label>Condomínio</label><input id="loginCond" placeholder="cond_colina" /></div>
+            <div><label>ID da Unidade (Bloco/Apto)</label><input id="loginUnid" placeholder="Bloco B - 43" /></div>
+          </div>
         </div>
-        <div><label>Número do Documento *</label><input id="nDoc" required /></div>
-        <div><label>Nome Completo *</label><input id="nome" required /></div>
-        <div><label>Telefone</label><input id="tel" /></div>
-        <div><label>Unidade (Bloco/Apto)</label><input id="unid" /></div>
-        <div><label>Morador Responsável</label><input id="resp" /></div>
-        <div><label>Placa</label><input id="placa" style="text-transform:uppercase" /></div>
-        <div><label>Agente</label><input id="agente" placeholder="Portaria" /></div>
-        <div class="full"><button class="btn-primary" type="submit">Salvar e Registrar Entrada</button><div class="msg" id="msg"></div></div>
-      </form>
-    </div>
 
-    <!-- 2. CONSULTA RÁPIDA -->
-    <div id="consulta" class="card hidden">
-      <h2>Consulta Rápida (Cadastro Permanente)</h2>
-      <input id="busca" placeholder="Buscar por nome, documento, unidade ou responsável..." oninput="renderP()" style="margin-bottom:12px" />
-      <div id="listaP"></div>
-    </div>
-
-    <!-- 3. ENTRADAS E SAÍDAS -->
-    <div id="movs" class="card hidden">
-      <h2>Entradas e Saídas</h2>
-      <div id="listaM"></div>
-    </div>
-
-    <!-- 4. PRÉ-AUTORIZAÇÕES -->
-    <div id="auth" class="card hidden">
-      <h2>Portal do Morador — Pré-Autorizações</h2>
-      <form id="fAuth" class="grid" style="margin-bottom:14px;">
-        <div><label>Condomínio *</label><input id="aCond" required placeholder="cond_colina" /></div>
-        <div><label>Unidade (Bloco/Apto) *</label><input id="aUnid" required placeholder="Bloco B - 43" /></div>
-        <div><label>Morador Responsável *</label><input id="aMor" required /></div>
-        <div><label>Nome do Visitante *</label><input id="aNome" required /></div>
-        <div><label>Documento</label><input id="aDoc" /></div>
-        <div>
-          <label>Tipo</label>
-          <select id="aTipo"><option value="unica">Única</option><option value="recorrente">Recorrente</option></select>
+        <div class="full">
+          <label>Senha</label>
+          <input type="password" id="loginSenha" required placeholder="Digite sua senha" />
         </div>
-        <div><label>Validade até</label><input type="date" id="aVal" /></div>
-        <div class="full"><button class="btn-primary" type="submit">Criar Pré-Autorização</button><div class="msg" id="msgAuth"></div></div>
+
+        <div class="full">
+          <button class="btn-primary" type="submit">Entrar</button>
+          <div class="err" id="loginErro"></div>
+        </div>
       </form>
-      <div id="listaAuth"></div>
+
+      <div class="muted" style="margin-top:12px;">
+        Padrão inicial local (troque depois no ADM): <strong>ADM</strong>: <code>admin</code> / <code>1234</code> • <strong>Portaria</strong>: <code>portaria</code> / <code>1234</code>
+      </div>
     </div>
 
-    <!-- 5. CONTROLE DE CHAVES -->
-    <div id="chaves" class="card hidden">
-      <h2>Controle de Chaves</h2>
-      <form id="fChave" class="grid" style="margin-bottom:14px;">
-        <div><label>Identificação da Chave *</label><input id="kId" required placeholder="Chave Salão / Bloco A" /></div>
-        <div><label>Responsável pela Retirada *</label><input id="kResp" required /></div>
-        <div><label>Documento</label><input id="kDoc" /></div>
-        <div><label>Agente</label><input id="kAg" placeholder="Portaria" /></div>
-        <div class="full"><label>Observações</label><input id="kObs" /></div>
-        <div class="full"><button class="btn-primary" type="submit">Registrar Retirada de Chave</button><div class="msg" id="msgChave"></div></div>
-      </form>
-      <div id="listaChaves"></div>
-    </div>
+    <!-- SISTEMA PRINCIPAL -->
+    <div id="appSistema" class="hidden" style="display:none;flex-direction:column;gap:14px;">
+      <div class="card header">
+        <div>
+          <h1 style="margin:0;font-size:1.2rem;">RondaGeo Visitantes</h1>
+          <div class="muted" id="infoSessao">Sessão ativa</div>
+        </div>
+        <div class="actions">
+          <div class="badge" id="statusConn">Modo local ativo</div>
+          <button class="btn-sm btn-ghost" onclick="sair()">Sair</button>
+        </div>
+      </div>
 
-    <!-- 6. ENCOMENDAS -->
-    <div id="encomendas" class="card hidden">
-      <h2>Controle de Encomendas</h2>
-      <form id="fEnc" class="grid" style="margin-bottom:14px;">
-        <div><label>Unidade (Bloco/Apto) *</label><input id="eUnid" required /></div>
-        <div><label>Destinatário *</label><input id="eDest" required /></div>
-        <div><label>Remetente / Transportadora</label><input id="eRem" /></div>
-        <div><label>Observações</label><input id="eObs" /></div>
-        <div class="full"><button class="btn-primary" type="submit">Registrar Encomenda</button><div class="msg" id="msgEnc"></div></div>
-      </form>
-      <div id="listaEnc"></div>
-    </div>
+      <div class="tabs" id="barraAbas"></div>
 
-    <!-- 7. OCORRÊNCIAS -->
-    <div id="ocorrencias" class="card hidden">
-      <h2>Registro de Ocorrências</h2>
-      <form id="fOcorr" class="grid" style="margin-bottom:14px;">
-        <div><label>Condomínio *</label><input id="oCond" required placeholder="cond_colina" /></div>
-        <div><label>Unidade</label><input id="oUnid" /></div>
-        <div><label>Título *</label><input id="oTit" required /></div>
-        <div class="full"><label>Descrição *</label><textarea id="oDesc" rows="2" required></textarea></div>
-        <div class="full"><button class="btn-primary" type="submit">Registrar Ocorrência</button><div class="msg" id="msgOcorr"></div></div>
-      </form>
-      <div id="listaOcorr"></div>
+      <!-- 1. REGISTRO PRINCIPAL (ADM / PORTARIA) -->
+      <div id="cadastro" class="card">
+        <h2>Registrar Visita / Cadastro Permanente</h2>
+        <form id="fVisita" class="grid">
+          <div><label>Condomínio *</label><input id="cond" required placeholder="cond_colina" /></div>
+          <div>
+            <label>Categoria *</label>
+            <select id="cat">
+              <option>1. ADM</option><option>2. ADM Condomínio</option><option>3. Morador</option>
+              <option selected>4. Visitante</option><option>5. Prestador de Serviço</option>
+              <option>6. Corretor de Imóveis</option><option>7. Hóspede</option><option>8. Entregador</option>
+              <option>9. Motorista</option><option>10. Funcionário</option><option>11. Familiar</option>
+              <option>12. Autoridade</option><option>13. Outros</option>
+            </select>
+          </div>
+          <div>
+            <label>Tipo de Documento *</label>
+            <select id="tDoc"><option>CPF</option><option>CNH</option><option>RG</option><option>RNA</option><option>Passaporte</option><option>Outros</option></select>
+          </div>
+          <div><label>Número do Documento *</label><input id="nDoc" required /></div>
+          <div><label>Nome Completo *</label><input id="nome" required /></div>
+          <div><label>Telefone</label><input id="tel" /></div>
+          <div><label>Unidade (Bloco/Apto)</label><input id="unid" /></div>
+          <div><label>Morador Responsável</label><input id="resp" /></div>
+          <div><label>Placa</label><input id="placa" style="text-transform:uppercase" /></div>
+          <div><label>Agente</label><input id="agente" placeholder="Portaria" /></div>
+          <div class="full"><button class="btn-primary" type="submit">Salvar e Registrar Entrada</button><div class="msg" id="msg"></div></div>
+        </form>
+      </div>
+
+      <!-- 2. CONSULTA RÁPIDA (ADM / PORTARIA) -->
+      <div id="consulta" class="card hidden">
+        <h2>Consulta Rápida (Cadastro Permanente)</h2>
+        <input id="busca" placeholder="Buscar por nome, documento, unidade ou responsável..." oninput="renderP()" style="margin-bottom:12px" />
+        <div id="listaP"></div>
+      </div>
+
+      <!-- 3. ENTRADAS E SAÍDAS (ADM / PORTARIA) -->
+      <div id="movs" class="card hidden">
+        <h2>Entradas e Saídas</h2>
+        <div id="listaM"></div>
+      </div>
+
+      <!-- 4. PRÉ-AUTORIZAÇÕES (TODOS, FILTRADO PARA MORADOR) -->
+      <div id="auth" class="card hidden">
+        <h2 id="tituloAuth">Pré-Autorizações de Visitantes e Parentes</h2>
+        <form id="fAuth" class="grid" style="margin-bottom:14px;">
+          <div><label>Condomínio *</label><input id="aCond" required placeholder="cond_colina" /></div>
+          <div><label>Unidade (Bloco/Apto) *</label><input id="aUnid" required placeholder="Bloco B - 43" /></div>
+          <div><label>Morador Responsável *</label><input id="aMor" required /></div>
+          <div>
+            <label>Vínculo</label>
+            <select id="aVinculo"><option>Visitante</option><option>Parente / Familiar</option><option>Prestador</option></select>
+          </div>
+          <div><label>Nome do Visitante / Parente *</label><input id="aNome" required /></div>
+          <div><label>Documento</label><input id="aDoc" /></div>
+          <div>
+            <label>Tipo</label>
+            <select id="aTipo"><option value="unica">Única</option><option value="recorrente">Recorrente</option></select>
+          </div>
+          <div><label>Validade até</label><input type="date" id="aVal" /></div>
+          <div class="full"><button class="btn-primary" type="submit">Salvar Pré-Autorização</button><div class="msg" id="msgAuth"></div></div>
+        </form>
+        <div id="listaAuth"></div>
+      </div>
+
+      <!-- 5. CHAVES (ADM / PORTARIA) -->
+      <div id="chaves" class="card hidden">
+        <h2>Controle de Chaves</h2>
+        <form id="fChave" class="grid" style="margin-bottom:14px;">
+          <div><label>Identificação da Chave *</label><input id="kId" required placeholder="Chave Salão / Bloco A" /></div>
+          <div><label>Responsável pela Retirada *</label><input id="kResp" required /></div>
+          <div><label>Documento</label><input id="kDoc" /></div>
+          <div><label>Agente</label><input id="kAg" placeholder="Portaria" /></div>
+          <div class="full"><label>Observações</label><input id="kObs" /></div>
+          <div class="full"><button class="btn-primary" type="submit">Registrar Retirada de Chave</button><div class="msg" id="msgChave"></div></div>
+        </form>
+        <div id="listaChaves"></div>
+      </div>
+
+      <!-- 6. ENCOMENDAS (ADM / PORTARIA) -->
+      <div id="encomendas" class="card hidden">
+        <h2>Controle de Encomendas</h2>
+        <form id="fEnc" class="grid" style="margin-bottom:14px;">
+          <div><label>Unidade (Bloco/Apto) *</label><input id="eUnid" required /></div>
+          <div><label>Destinatário *</label><input id="eDest" required /></div>
+          <div><label>Remetente / Transportadora</label><input id="eRem" /></div>
+          <div><label>Observações</label><input id="eObs" /></div>
+          <div class="full"><button class="btn-primary" type="submit">Registrar Encomenda</button><div class="msg" id="msgEnc"></div></div>
+        </form>
+        <div id="listaEnc"></div>
+      </div>
+
+      <!-- 7. OCORRÊNCIAS (ADM / PORTARIA) -->
+      <div id="ocorrencias" class="card hidden">
+        <h2>Registro de Ocorrências</h2>
+        <form id="fOcorr" class="grid" style="margin-bottom:14px;">
+          <div><label>Condomínio *</label><input id="oCond" required placeholder="cond_colina" /></div>
+          <div><label>Unidade</label><input id="oUnid" /></div>
+          <div><label>Título *</label><input id="oTit" required /></div>
+          <div class="full"><label>Descrição *</label><textarea id="oDesc" rows="2" required></textarea></div>
+          <div class="full"><button class="btn-primary" type="submit">Registrar Ocorrência</button><div class="msg" id="msgOcorr"></div></div>
+        </form>
+        <div id="listaOcorr"></div>
+      </div>
+
+      <!-- 8. MINHA SENHA (MORADOR) -->
+      <div id="minhaConta" class="card hidden">
+        <h2>Minha Conta / Senha Individual</h2>
+        <form id="fSenhaMorador" class="grid" style="max-width:460px;">
+          <div class="full"><label>Nova Senha Individual *</label><input type="password" id="novaSenhaMor" required minlength="4" /></div>
+          <div class="full"><button class="btn-primary" type="submit">Atualizar Minha Senha</button><div class="msg" id="msgSenhaMor"></div></div>
+        </form>
+      </div>
+
+      <!-- 9. ADMINISTRAÇÃO (SOMENTE ADM) -->
+      <div id="admin" class="card hidden">
+        <h2>Painel do ADM — Moradores e Senhas Individuais</h2>
+        <form id="fMorador" class="grid" style="margin-bottom:14px;">
+          <div><label>Condomínio *</label><input id="mCond" required placeholder="cond_colina" /></div>
+          <div><label>ID da Unidade (Bloco/Apto) *</label><input id="mUnid" required placeholder="Bloco B - 43" /></div>
+          <div><label>Nome do Morador *</label><input id="mNome" required /></div>
+          <div><label>Senha Inicial Individual *</label><input type="password" id="mSenha" required minlength="4" /></div>
+          <div class="full"><button class="btn-primary" type="submit">Cadastrar Morador</button><div class="msg" id="msgMor"></div></div>
+        </form>
+        <div id="listaMoradores"></div>
+      </div>
     </div>
   </div>
 
@@ -163,11 +228,17 @@
 
     const firebaseConfig = { apiKey:"SUA_API_KEY", authDomain:"SEU_PROJETO.firebaseapp.com", projectId:"rondageo-visitantes", storageBucket:"SEU_PROJETO.appspot.com", messagingSenderId:"SEU_SENDER_ID", appId:"SEU_APP_ID" };
     let db=null, useFb=false;
-    const badge=document.getElementById("statusConn");
-    try { if(firebaseConfig.apiKey!=="SUA_API_KEY"){ db=getFirestore(initializeApp(firebaseConfig)); useFb=true; badge.textContent="Firestore conectado"; } } catch(e){ console.error(e); }
+    try { if(firebaseConfig.apiKey!=="SUA_API_KEY"){ db=getFirestore(initializeApp(firebaseConfig)); useFb=true; document.getElementById("statusConn").textContent="Firestore conectado"; } } catch(e){ console.error(e); }
 
-    const load=(k)=>JSON.parse(localStorage.getItem(k)||"[]");
-    let pessoas=load("rg_p"), movs=load("rg_m"), auths=load("rg_a"), chaves=load("rg_k"), encs=load("rg_e"), ocorrs=load("rg_o");
+    const load=(k,def)=>JSON.parse(localStorage.getItem(k)||JSON.stringify(def));
+    let pessoas=load("rg_p",[]), movs=load("rg_m",[]), auths=load("rg_a",[]), chaves=load("rg_k",[]), encs=load("rg_e",[]), ocorrs=load("rg_o",[]);
+    let moradores=load("rg_moradores",[]);
+    let equipe=load("rg_equipe",[
+      { user:"admin", senha:"1234", role:"ADM", nome:"Administrador" },
+      { user:"portaria", senha:"1234", role:"PORTARIA", nome:"Agente Portaria" }
+    ]);
+    let sessao=null, modoLogin="equipe";
+
     const save=()=>{
       localStorage.setItem("rg_p",JSON.stringify(pessoas));
       localStorage.setItem("rg_m",JSON.stringify(movs));
@@ -175,11 +246,13 @@
       localStorage.setItem("rg_k",JSON.stringify(chaves));
       localStorage.setItem("rg_e",JSON.stringify(encs));
       localStorage.setItem("rg_o",JSON.stringify(ocorrs));
+      localStorage.setItem("rg_moradores",JSON.stringify(moradores));
+      localStorage.setItem("rg_equipe",JSON.stringify(equipe));
     };
 
-    const syncCol=(colName, campoOrdem, setter, renderFn)=>{
+    const syncCol=(colName,campoOrdem,setter,renderFn)=>{
       if(!useFb) return;
-      onSnapshot(query(collection(db,colName),orderBy(campoOrdem,"desc")),s=>{ setter(s.docs.map(d=>({id:d.id,...d.data()}))); save(); renderFn(); });
+      onSnapshot(query(collection(db,colName),orderBy(campoOrdem,"desc")),s=>{ setter(s.docs.map(d=>({id:d.id,...d.data()}))); save(); if(sessao) renderFn(); });
     };
     syncCol("pessoas","criado_em",v=>pessoas=v,()=>window.renderP());
     syncCol("movimentacoes","data_entrada",v=>movs=v,()=>window.renderM());
@@ -187,17 +260,105 @@
     syncCol("chaves","data_retirada",v=>chaves=v,()=>window.renderK());
     syncCol("encomendas","data_recebimento",v=>encs=v,()=>window.renderE());
     syncCol("ocorrencias","data_hora",v=>ocorrs=v,()=>window.renderO());
+    syncCol("moradores","criado_em",v=>moradores=v,()=>window.renderMoradores());
 
-    async function gravar(colName, dados, lista, renderFn){
+    const val=(id)=>document.getElementById(id).value.trim();
+
+    window.setModoLogin=(m)=>{
+      modoLogin=m;
+      document.getElementById("btnModoEquipe").classList.toggle("active",m==="equipe");
+      document.getElementById("btnModoMorador").classList.toggle("active",m==="morador");
+      document.getElementById("campoUsuarioEquipe").classList.toggle("hidden",m!=="equipe");
+      document.getElementById("camposMorador").classList.toggle("hidden",m!=="morador");
+      document.getElementById("loginErro").textContent="";
+    };
+
+    document.getElementById("formLogin").addEventListener("submit",e=>{
+      e.preventDefault();
+      const senha=document.getElementById("loginSenha").value;
+      document.getElementById("loginErro").textContent="";
+
+      if(modoLogin==="equipe"){
+        const u=val("loginUser").toLowerCase();
+        const conta=equipe.find(x=>x.user.toLowerCase()===u && x.senha===senha);
+        if(!conta){ document.getElementById("loginErro").textContent="Usuário ou senha inválidos."; return; }
+        sessao={ role:conta.role, nome:conta.nome, user:conta.user };
+      } else {
+        const cond=val("loginCond").toLowerCase();
+        const unid=val("loginUnid").toLowerCase();
+        const mor=moradores.find(m=>m.cond.toLowerCase()===cond && m.unid.toLowerCase()===unid && m.senha===senha);
+        if(!mor){ document.getElementById("loginErro").textContent="Condomínio, unidade ou senha inválidos."; return; }
+        sessao={ role:"MORADOR", id:mor.id, nome:mor.nome, cond:mor.cond, unid:mor.unid };
+      }
+
+      document.getElementById("telaLogin").classList.add("hidden");
+      const appEl=document.getElementById("appSistema");
+      appEl.classList.remove("hidden");
+      appEl.style.display="flex";
+      montarAbasPorPerfil();
+      renderTudo();
+    });
+
+    window.sair=()=>{
+      sessao=null;
+      const appEl=document.getElementById("appSistema");
+      appEl.style.display="none";
+      appEl.classList.add("hidden");
+      document.getElementById("telaLogin").classList.remove("hidden");
+      document.getElementById("loginSenha").value="";
+    };
+
+    function montarAbasPorPerfil(){
+      const info=document.getElementById("infoSessao");
+      const barra=document.getElementById("barraAbas");
+      let abas=[];
+
+      if(sessao.role==="MORADOR"){
+        info.textContent=`Morador: ${sessao.nome} • ${sessao.cond} • Unidade: ${sessao.unid}`;
+        document.getElementById("aCond").value=sessao.cond;
+        document.getElementById("aCond").readOnly=true;
+        document.getElementById("aUnid").value=sessao.unid;
+        document.getElementById("aUnid").readOnly=true;
+        document.getElementById("aMor").value=sessao.nome;
+        abas=[
+          { id:"auth", label:"Meus Visitantes / Parentes" },
+          { id:"minhaConta", label:"Minha Senha" }
+        ];
+      } else {
+        info.textContent=`Perfil: ${sessao.role} (${sessao.nome})`;
+        document.getElementById("aCond").readOnly=false;
+        document.getElementById("aUnid").readOnly=false;
+        abas=[
+          { id:"cadastro", label:"Registrar" },
+          { id:"consulta", label:"Consulta" },
+          { id:"movs", label:"Entradas/Saídas" },
+          { id:"auth", label:"Pré-Autorizações" },
+          { id:"chaves", label:"Chaves" },
+          { id:"encomendas", label:"Encomendas" },
+          { id:"ocorrencias", label:"Ocorrências" }
+        ];
+        if(sessao.role==="ADM") abas.push({ id:"admin", label:"ADM / Moradores" });
+      }
+
+      barra.innerHTML=abas.map((a,i)=>`<button class="tab-btn ${i===0?"active":""}" onclick="aba('${a.id}',this)">${a.label}</button>`).join("");
+      window.aba(abas[0].id,barra.firstElementChild);
+    }
+
+    async function gravar(colName,dados,lista,renderFn){
       if(useFb){ await addDoc(collection(db,colName),dados); }
       else { lista.unshift({id:colName[0]+"_"+Date.now(),...dados}); save(); renderFn(); }
     }
 
+    async function patchItem(colName,lista,id,patch,renderFn){
+      if(useFb) await updateDoc(doc(db,colName,id),patch);
+      else { const i=lista.findIndex(x=>x.id===id); if(i>=0){ lista[i]={...lista[i],...patch}; save(); renderFn(); } }
+    }
+
     document.getElementById("fVisita").addEventListener("submit",async e=>{
       e.preventDefault();
-      const cond=condVal("cond"), cat=catVal("cat"), tDoc=catVal("tDoc"), nDoc=condVal("nDoc"), nome=condVal("nome");
-      const tel=condVal("tel"), unid=condVal("unid"), resp=condVal("resp"), placa=condVal("placa").toUpperCase();
-      const agente=condVal("agente")||"Portaria", agora=new Date().toISOString();
+      const cond=val("cond"), cat=val("cat"), tDoc=val("tDoc"), nDoc=val("nDoc"), nome=val("nome");
+      const tel=val("tel"), unid=val("unid"), resp=val("resp"), placa=val("placa").toUpperCase();
+      const agente=val("agente")||sessao.nome||"Portaria", agora=new Date().toISOString();
       const ex=pessoas.find(p=>p.cond===cond && p.nDoc===nDoc);
       const pDados={cond,cat,tDoc,nDoc,nome,tel,unid,resp,placa,criado_em:ex?ex.criado_em:agora};
       const mDados={pessoa_id:ex?ex.id:"p_"+Date.now(),cond,cat,tDoc,nDoc,nome,unid,resp,placa,agente,data_entrada:agora,data_saida:"",status:"dentro"};
@@ -209,51 +370,59 @@
 
     document.getElementById("fAuth").addEventListener("submit",async e=>{
       e.preventDefault();
+      const cond=sessao.role==="MORADOR"?sessao.cond:val("aCond");
+      const unid=sessao.role==="MORADOR"?sessao.unid:val("aUnid");
+      const morador=sessao.role==="MORADOR"?sessao.nome:val("aMor");
       await gravar("autorizacoes",{
-        cond:condVal("aCond"), unid:condVal("aUnid"), morador:condVal("aMor"), nome:condVal("aNome"),
-        doc:condVal("aDoc"), tipo:catVal("aTipo"), validade:condVal("aVal"), status:"autorizado", criado_em:new Date().toISOString()
+        cond, unid, morador, vinculo:val("aVinculo"), nome:val("aNome"),
+        doc:val("aDoc"), tipo:val("aTipo"), validade:val("aVal"), status:"autorizado", criado_em:new Date().toISOString()
       },auths,window.renderA);
       document.getElementById("msgAuth").textContent="Pré-autorização salva!";
       e.target.reset();
+      if(sessao.role==="MORADOR"){ document.getElementById("aCond").value=sessao.cond; document.getElementById("aUnid").value=sessao.unid; document.getElementById("aMor").value=sessao.nome; }
     });
 
     document.getElementById("fChave").addEventListener("submit",async e=>{
       e.preventDefault();
-      await gravar("chaves",{
-        chave:condVal("kId"), responsavel:condVal("kResp"), doc:condVal("kDoc"), agente:condVal("kAg")||"Portaria",
-        obs:condVal("kObs"), data_retirada:new Date().toISOString(), data_devolucao:"", status:"retirada"
-      },chaves,window.renderK);
-      document.getElementById("msgChave").textContent="Retirada registrada!";
-      e.target.reset();
+      await gravar("chaves",{ chave:val("kId"), responsavel:val("kResp"), doc:val("kDoc"), agente:val("kAg")||"Portaria", obs:val("kObs"), data_retirada:new Date().toISOString(), data_devolucao:"", status:"retirada" },chaves,window.renderK);
+      document.getElementById("msgChave").textContent="Retirada registrada!"; e.target.reset();
     });
 
     document.getElementById("fEnc").addEventListener("submit",async e=>{
       e.preventDefault();
-      await gravar("encomendas",{
-        unid:condVal("eUnid"), dest:condVal("eDest"), rem:condVal("eRem"), obs:condVal("eObs"),
-        data_recebimento:new Date().toISOString(), data_retirada:"", status:"aguardando"
-      },encs,window.renderE);
-      document.getElementById("msgEnc").textContent="Encomenda salva!";
-      e.target.reset();
+      await gravar("encomendas",{ unid:val("eUnid"), dest:val("eDest"), rem:val("eRem"), obs:val("eObs"), data_recebimento:new Date().toISOString(), data_retirada:"", status:"aguardando" },encs,window.renderE);
+      document.getElementById("msgEnc").textContent="Encomenda salva!"; e.target.reset();
     });
 
     document.getElementById("fOcorr").addEventListener("submit",async e=>{
       e.preventDefault();
-      await gravar("ocorrencias",{
-        cond:condVal("oCond"), unid:condVal("oUnid"), titulo:condVal("oTit"), desc:condVal("oDesc"),
-        data_hora:new Date().toISOString()
-      },ocorrs,window.renderO);
-      document.getElementById("msgOcorr").textContent="Ocorrência registrada!";
+      await gravar("ocorrencias",{ cond:val("oCond"), unid:val("oUnid"), titulo:val("oTit"), desc:val("oDesc"), data_hora:new Date().toISOString() },ocorrs,window.renderO);
+      document.getElementById("msgOcorr").textContent="Ocorrência registrada!"; e.target.reset();
+    });
+
+    document.getElementById("fMorador").addEventListener("submit",async e=>{
+      e.preventDefault();
+      if(sessao.role!=="ADM") return;
+      const cond=val("mCond"), unid=val("mUnid"), nome=val("mNome"), senha=document.getElementById("mSenha").value;
+      const existe=moradores.find(m=>m.cond.toLowerCase()===cond.toLowerCase() && m.unid.toLowerCase()===unid.toLowerCase());
+      if(existe){
+        await patchItem("moradores",moradores,existe.id,{nome,senha},window.renderMoradores);
+        document.getElementById("msgMor").textContent="Morador/senha da unidade atualizados!";
+      } else {
+        await gravar("moradores",{cond,unid,nome,senha,criado_em:new Date().toISOString()},moradores,window.renderMoradores);
+        document.getElementById("msgMor").textContent="Morador cadastrado!";
+      }
       e.target.reset();
     });
 
-    const condVal=(id)=>document.getElementById(id).value.trim();
-    const catVal=(id)=>document.getElementById(id).value;
-
-    async function patchItem(colName, lista, id, patch, renderFn){
-      if(useFb) await updateDoc(doc(db,colName,id),patch);
-      else { const i=lista.findIndex(x=>x.id===id); if(i>=0){ lista[i]={...lista[i],...patch}; save(); renderFn(); } }
-    }
+    document.getElementById("fSenhaMorador").addEventListener("submit",async e=>{
+      e.preventDefault();
+      if(sessao.role!=="MORADOR") return;
+      const nova=document.getElementById("novaSenhaMor").value;
+      await patchItem("moradores",moradores,sessao.id,{senha:nova},window.renderMoradores);
+      document.getElementById("msgSenhaMor").textContent="Sua senha individual foi atualizada!";
+      e.target.reset();
+    });
 
     window.saida=(id)=>patchItem("movimentacoes",movs,id,{status:"finalizado",data_saida:new Date().toISOString()},window.renderM);
     window.statusAuth=(id,status)=>patchItem("autorizacoes",auths,id,{status},window.renderA);
@@ -263,53 +432,63 @@
     window.usar=(id)=>{
       const p=pessoas.find(x=>x.id===id); if(!p) return;
       ["cond","cat","tDoc","nDoc","nome","tel","unid","resp","placa"].forEach(k=>{ if(document.getElementById(k)&&p[k]) document.getElementById(k).value=p[k]; });
-      window.aba("cadastro",document.querySelectorAll(".tab-btn")[0]);
+      window.aba("cadastro",document.querySelectorAll("#barraAbas .tab-btn")[0]);
     };
 
     window.usarAuth=(id)=>{
       const a=auths.find(x=>x.id===id); if(!a) return;
-      document.getElementById("cond").value=a.cond||"";
-      document.getElementById("nome").value=a.nome||"";
-      document.getElementById("nDoc").value=a.doc||"";
-      document.getElementById("unid").value=a.unid||"";
-      document.getElementById("resp").value=a.morador||"";
-      window.aba("cadastro",document.querySelectorAll(".tab-btn")[0]);
+      document.getElementById("cond").value=a.cond||""; document.getElementById("nome").value=a.nome||"";
+      document.getElementById("nDoc").value=a.doc||""; document.getElementById("unid").value=a.unid||""; document.getElementById("resp").value=a.morador||"";
+      window.aba("cadastro",document.querySelectorAll("#barraAbas .tab-btn")[0]);
     };
 
     window.renderP=()=>{
       const t=(document.getElementById("busca").value||"").toLowerCase();
-      document.getElementById("cPessoas").textContent=pessoas.length;
       const f=pessoas.filter(p=>(p.nome+p.nDoc+p.unid+p.resp).toLowerCase().includes(t));
       document.getElementById("listaP").innerHTML=f.length?f.map(p=>`<div class="item"><div><strong>${p.nome}</strong> <span class="muted">(${p.cat})</span><div class="muted">${p.tDoc}: ${p.nDoc} • ${p.unid||"-"} • Resp: ${p.resp||"-"}</div></div><button class="btn-sm btn-blue" onclick="usar('${p.id}')">Nova entrada</button></div>`).join(""):`<div class="muted">Nenhum cadastro.</div>`;
     };
 
     window.renderM=()=>{
-      document.getElementById("cDentro").textContent=movs.filter(m=>m.status==="dentro").length;
       document.getElementById("listaM").innerHTML=movs.length?movs.map(m=>`<div class="item"><div><strong>${m.nome}</strong> <span class="muted">[${m.status}]</span><div class="muted">${m.cat} • ${m.unid||"-"} • Entrada: ${new Date(m.data_entrada).toLocaleString("pt-BR")}</div></div>${m.status==="dentro"?`<button class="btn-sm btn-yellow" onclick="saida('${m.id}')">Registrar Saída</button>`:""}</div>`).join(""):`<div class="muted">Sem movimentações.</div>`;
     };
 
     window.renderA=()=>{
-      document.getElementById("cAuth").textContent=auths.filter(a=>a.status==="autorizado").length;
-      document.getElementById("listaAuth").innerHTML=auths.length?auths.map(a=>`<div class="item"><div><strong>${a.nome}</strong> <span class="muted">[${a.tipo} • ${a.status}]</span><div class="muted">${a.unid} • Morador: ${a.morador} • Validade: ${a.validade||"sem limite"}</div></div><div class="actions"><button class="btn-sm btn-blue" onclick="usarAuth('${a.id}')">Liberar</button><button class="btn-sm btn-red" onclick="statusAuth('${a.id}','bloqueado')">Bloquear</button></div></div>`).join(""):`<div class="muted">Sem pré-autorizações.</div>`;
+      const lista=sessao?.role==="MORADOR"
+        ? auths.filter(a=>a.cond.toLowerCase()===sessao.cond.toLowerCase() && a.unid.toLowerCase()===sessao.unid.toLowerCase())
+        : auths;
+      document.getElementById("listaAuth").innerHTML=lista.length?lista.map(a=>`
+        <div class="item">
+          <div><strong>${a.nome}</strong> <span class="muted">(${a.vinculo||"Visitante"} • ${a.tipo} • ${a.status})</span>
+            <div class="muted">${a.cond} • ${a.unid} • Morador: ${a.morador} • Validade: ${a.validade||"sem limite"}</div>
+          </div>
+          <div class="actions">
+            ${sessao?.role!=="MORADOR"?`<button class="btn-sm btn-blue" onclick="usarAuth('${a.id}')">Liberar</button>`:""}
+            <button class="btn-sm btn-red" onclick="statusAuth('${a.id}','cancelado')">Cancelar</button>
+          </div>
+        </div>`).join(""):`<div class="muted">Sem pré-autorizações.</div>`;
     };
 
-    window.renderK=()=>{
-      document.getElementById("cChaves").textContent=chaves.filter(k=>k.status==="retirada").length;
-      document.getElementById("listaChaves").innerHTML=chaves.length?chaves.map(k=>`<div class="item"><div><strong>${k.chave}</strong> <span class="muted">[${k.status}]</span><div class="muted">Resp: ${k.responsavel} • Retirada: ${new Date(k.data_retirada).toLocaleString("pt-BR")}</div></div>${k.status==="retirada"?`<button class="btn-sm btn-yellow" onclick="devolverChave('${k.id}')">Devolver</button>`:""}</div>`).join(""):`<div class="muted">Sem chaves registadas.</div>`;
+    window.renderK=()=>{ document.getElementById("listaChaves").innerHTML=chaves.length?chaves.map(k=>`<div class="item"><div><strong>${k.chave}</strong> <span class="muted">[${k.status}]</span><div class="muted">Resp: ${k.responsavel} • Retirada: ${new Date(k.data_retirada).toLocaleString("pt-BR")}</div></div>${k.status==="retirada"?`<button class="btn-sm btn-yellow" onclick="devolverChave('${k.id}')">Devolver</button>`:""}</div>`).join(""):`<div class="muted">Sem chaves.</div>`; };
+    window.renderE=()=>{ document.getElementById("listaEnc").innerHTML=encs.length?encs.map(e=>`<div class="item"><div><strong>${e.dest}</strong> <span class="muted">[${e.status}]</span><div class="muted">Unidade: ${e.unid} • Rem: ${e.rem||"-"}</div></div>${e.status==="aguardando"?`<button class="btn-sm btn-purple" onclick="retirarEnc('${e.id}')">Entregar</button>`:""}</div>`).join(""):`<div class="muted">Sem encomendas.</div>`; };
+    window.renderO=()=>{ document.getElementById("listaOcorr").innerHTML=ocorrs.length?ocorrs.map(o=>`<div class="item"><div><strong>${o.titulo}</strong> <span class="muted">(${o.cond} • ${o.unid||"Geral"})</span><div class="muted">${o.desc}</div></div></div>`).join(""):`<div class="muted">Sem ocorrências.</div>`; };
+
+    window.renderMoradores=()=>{
+      if(sessao?.role!=="ADM") return;
+      document.getElementById("listaMoradores").innerHTML=moradores.length?moradores.map(m=>`<div class="item"><div><strong>${m.nome}</strong> <span class="muted">(${m.cond} • ${m.unid})</span><div class="muted">Senha atual: <code>${m.senha}</code></div></div></div>`).join(""):`<div class="muted">Nenhum morador cadastrado.</div>`;
     };
 
-    window.renderE=()=>{
-      document.getElementById("cEnc").textContent=encs.filter(e=>e.status==="aguardando").length;
-      document.getElementById("listaEnc").innerHTML=encs.length?encs.map(e=>`<div class="item"><div><strong>${e.dest}</strong> <span class="muted">[${e.status}]</span><div class="muted">Unidade: ${e.unid} • Rem: ${e.rem||"-"}</div></div>${e.status==="aguardando"?`<button class="btn-sm btn-purple" onclick="retirarEnc('${e.id}')">Entregar</button>`:""}</div>`).join(""):`<div class="muted">Sem encomendas.</div>`;
-    };
+    function renderTudo(){
+      if(sessao.role==="MORADOR"){ window.renderA(); return; }
+      window.renderP(); window.renderM(); window.renderA(); window.renderK(); window.renderE(); window.renderO();
+      if(sessao.role==="ADM") window.renderMoradores();
+    }
 
-    window.renderO=()=>{
-      document.getElementById("cOcorr").textContent=ocorrs.length;
-      document.getElementById("listaOcorr").innerHTML=ocorrs.length?ocorrs.map(o=>`<div class="item"><div><strong>${o.titulo}</strong> <span class="muted">(${o.cond} • ${o.unid||"Geral"})</span><div class="muted">${o.desc}</div></div></div>`).join(""):`<div class="muted">Sem ocorrências.</div>`;
+    window.aba=(id,btn)=>{
+      ["cadastro","consulta","movs","auth","chaves","encomendas","ocorrencias","minhaConta","admin"].forEach(a=>document.getElementById(a).classList.add("hidden"));
+      document.getElementById(id).classList.remove("hidden");
+      document.querySelectorAll("#barraAbas .tab-btn").forEach(b=>b.classList.remove("active"));
+      if(btn) btn.classList.add("active");
     };
-
-    window.aba=(id,btn)=>{ ["cadastro","consulta","movs","auth","chaves","encomendas","ocorrencias"].forEach(a=>document.getElementById(a).classList.add("hidden")); document.getElementById(id).classList.remove("hidden"); document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active")); if(btn) btn.classList.add("active"); };
-    window.renderP(); window.renderM(); window.renderA(); window.renderK(); window.renderE(); window.renderO();
   </script>
 </body>
 </html>
